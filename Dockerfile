@@ -83,6 +83,7 @@ RUN mkdir -p /var/lib/apt/lists/partial && \
         sed -i "s@deb.debian.org@mirrors.aliyun.com@g" /etc/apt/sources.list.d/debian.sources; \
     fi
 
+# Require the Debian 13 security revision used for this image refresh.
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         ca-certificates \
@@ -100,6 +101,9 @@ RUN apt-get update && \
         sqlite3 \
         supervisor \
         tzdata && \
+    nginx_version="$(dpkg-query -W -f='${Version}' nginx)" && \
+    { dpkg --compare-versions "$nginx_version" ge 1.26.3-3+deb13u11 || \
+      { printf 'Expected nginx >= 1.26.3-3+deb13u11, got %s\n' "$nginx_version" >&2; exit 1; }; } && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 

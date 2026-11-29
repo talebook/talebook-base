@@ -31,6 +31,8 @@ if command -v ebook-convert-pdf >/dev/null 2>&1; then
     echo "temporary ebook-convert-pdf command must not be exposed" >&2
     exit 1
 fi
+dpkg-query -W nginx
+nginx -t
 python3 -m pip --version
 python3 -m pip install --dry-run --no-index quickjs setuptools
 
